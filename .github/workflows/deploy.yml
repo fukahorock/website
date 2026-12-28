@@ -1,0 +1,49 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # 毎月1日 09:30（日本時間）に再ビルドする。作品データの NEW（発売から6か月）と
+  # 予約受付中のバッジは、ビルドした時点の日付で決まるため、更新がない月も切り替えるために必要。
+  # （GitHub の仕様で、リポジトリに60日間動きがないと定期実行は止まる。止まったら手動実行か、何か1回pushする）
+  schedule:
+    - cron: "30 0 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          # 独自ドメイン（rock54.net）に切り替えるとき、リポジトリの Variables に DEPLOY_TARGET=production を設定する
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

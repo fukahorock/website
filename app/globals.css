@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --font-title: "Futura", "Century Gothic", "Avenir Next", sans-serif;
+  --font-body: var(--font-noto-sans-jp), "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans", sans-serif;
+}
+
+/* ヘッダーをトップページと同じ「画像の上に重ねる」表示にする（ページ側に data-header-overlay を付ける） */
+body:has([data-header-overlay]) header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-color: transparent;
+}
+body:has([data-header-overlay]) header .header-tint {
+  display: block;
+}
+body:has([data-header-overlay]) header a,
+body:has([data-header-overlay]) header span {
+  color: #fff;
+}
+body:has([data-header-overlay]) {
+  position: relative;
+}
+body:has([data-header-overlay]) footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 0;
+  /* 写真の上でも読めるよう、下から薄く暗くする */
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.65), transparent);
+  padding-top: 3rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+/* 404では著作権の1行だけにする */
+body:has([data-header-overlay]) footer p:not(:first-child) {
+  display: none;
+}
