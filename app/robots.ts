@@ -27,7 +27,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        disallow: isProdDomain ? [] : ["/"],
+        // 空のdisallowだと行が出力されず、次のグループ（AI学習用クローラーの拒否）と一続きに扱われて全体が拒否される。必ずallowを明示する
+        ...(isProdDomain ? { allow: "/" } : { disallow: "/" }),
       },
       // 本番ドメインのときだけ、AI学習用クローラーを拒否する
       ...(isProdDomain ? [{ userAgent: AI_TRAINING_BOTS, disallow: "/" }] : []),
