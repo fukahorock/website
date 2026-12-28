@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     images: [{ url: ogpAbsoluteUrl(DEFAULT_OGP), width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },
+  alternates: { types: { "application/rss+xml": withBasePath("/feed.xml") } },
   robots: isProdDomain ? undefined : { index: false, follow: false },
 };
 
