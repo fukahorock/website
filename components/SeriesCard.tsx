@@ -1,7 +1,9 @@
 import { amazonAffiliateUrl } from "./AmazonCard";
+import { ActionButton } from "./ActionButton";
+import { ShopIcon } from "./icons";
 import { BookCard, bookCoverSrc } from "./BookCard";
 import { getSeries, formatCredits, type Book } from "@/lib/books";
-import { BADGE_LABELS, BADGE_BASE, BADGE_CLASSES, STATUS_CLASSES, STATUS_LABELS } from "@/lib/workLabels";
+import { BADGE_LABELS, BADGE_BASE, BADGE_CLASSES, STATUS_CLASSES, STATUS_LABELS, storeButtonText } from "@/lib/workLabels";
 
 // 表紙を押したときの行き先：先頭のストア（仕様書10節で未決定。まず先頭のストアへ飛ぶ形で試す）
 export function firstStoreUrl(book: Book): string | undefined {
@@ -66,6 +68,20 @@ export function SeriesCard({
   const rest = s.books.filter((b) => !bigIds.has(b.id));
 
   const hasBig = big.length > 0;
+
+  // 買える・読める場所のボタン：巻ごとのAmazon ＋ 作品ページなど（同じURLは1つにまとめる）
+  const amazonLinks = s.books.flatMap((b) => {
+    const a = b.stores.find((st) => st.type === "amazon" && "asin" in st);
+    return a && "asin" in a ? [{ label: b.volume ? `${b.volume}巻` : b.title, href: amazonAffiliateUrl(a.asin) }] : [];
+  });
+  const otherLinks = new Map<string, string>();
+  for (const b of s.books) {
+    for (const st of b.stores) {
+      if (st.type !== "amazon" && "url" in st && !otherLinks.has(st.url)) {
+        otherLinks.set(st.url, st.type);
+      }
+    }
+  }
 
   return (
     <div className="my-6 max-w-2xl rounded-xl border border-slate-200 p-4">
@@ -152,6 +168,28 @@ export function SeriesCard({
           </div>
         )}
       </div>
+
+      {(amazonLinks.length > 0 || otherLinks.size > 0) && (
+        <div className="mt-4 flex flex-wrap gap-x-2 gap-y-2 border-t border-slate-100 pt-3">
+          {amazonLinks.map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-900 bg-cyan-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-cyan-700"
+            >
+              <ShopIcon className="h-3.5 w-3.5 shrink-0" />
+              {label}をAmazonで見る ›
+            </a>
+          ))}
+          {[...otherLinks].map(([url, type]) => (
+            <ActionButton key={url} type={type === "web" ? "viewer" : "store"} href={url}>
+              {storeButtonText(type)}
+            </ActionButton>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
