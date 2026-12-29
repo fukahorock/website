@@ -10,13 +10,19 @@
 ## コマンド
 
 ```bash
-npm run dev      # 開発サーバー（/dev/books・/dev/colors の確認用ページも見える）
+npm run dev      # 開発サーバー（/dev/books・/dev/colors の確認用ページと、記事エディタ /dev/editor も使える）
 npm run build    # 静的書き出し（out/）。作品データのエラーはここで止まる
 npm run lint
 npm run sheet    # 作品データのシート（docs/作品管理.xlsx）→ content/*.csv を一括で書き出す
 ```
 
 コードを変えたら、`npm run build` と `npm run lint` の両方を通す。
+
+## 記事エディタ（開発時だけ）
+
+`npm run dev` を動かして `http://localhost:3000/dev/editor/`（ポートは起動時の表示に合わせる。basePathが付く場合は `/website/dev/editor/`）を開く。
+本文とプレビューを並べて書ける。部品（作品カード・リンクカード等）はボタンから入れ、画像はドラッグ＆ドロップか貼り付けで入れると、長辺1600pxに縮小して `public/images/entries/` に保存する。
+保存すると `content/entries/` に書き出してOGP画像も作り直す（macOSの `sips` が必要）。**公開（git push）はしない**。仕様は `docs/記事エディタ仕様書.md`。
 
 ## 作品データの更新
 

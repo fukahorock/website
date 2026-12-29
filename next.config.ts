@@ -9,11 +9,11 @@ loadOthers();
 
 const nextConfig: NextConfig = {
   output: "export",
-  // *.dev.tsx は開発時（npm run dev）だけ読み込む（作品データの確認用ページなど）。本番の書き出しには含めない
+  // *.dev.tsx・*.dev.ts は開発時（npm run dev）だけ読み込む（作品データの確認用ページ・記事エディタなど）。本番の書き出しには含めない
   pageExtensions:
     process.env.NODE_ENV === "production"
       ? ["tsx", "ts"]
-      : ["tsx", "ts", "dev.tsx"],
+      : ["tsx", "ts", "dev.tsx", "dev.ts"],
   trailingSlash: true,
   images: { unoptimized: true },
   basePath: BASE_PATH,
